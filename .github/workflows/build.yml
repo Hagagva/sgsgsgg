@@ -1,0 +1,41 @@
+name: Build ChatterUI APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone ChatterUI Repository
+        run: git clone https://github.com/Vali-98/ChatterUI.git app
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Install Dependencies
+        working-directory: ./app
+        run: npm install --legacy-peer-deps
+
+      - name: Prebuild Android Project
+        working-directory: ./app
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Build Android APK
+        working-directory: ./app/android
+        run: ./gradlew assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChatterUI-APK
+          path: app/android/app/build/outputs/apk/release/*.apk
