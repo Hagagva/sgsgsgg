@@ -22,6 +22,9 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Install Dependencies
         working-directory: ./app
         run: |
@@ -42,7 +45,9 @@ jobs:
         working-directory: ./app/android
         env:
           NODE_OPTIONS: "--max-old-space-size=4096"
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+        run: |
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --refresh-dependencies || \
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
